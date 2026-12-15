@@ -187,7 +187,7 @@ S.background=new T.Color(settings[0].sky)
 const init=new T.Vector3(-99.5,5.25,15.8),target=new T.Vector3(-64.5,1.1,0)
 let orbA=Math.atan2(init.x-target.x,init.z-target.z),orbB=.108,dist=init.distanceTo(target)
 const keys=new Set()
-function setMode(m){if(m===2&&mode!==2)nightStart=now;if(mode===2&&m!==2&&pz>31.70&&px>-36.67&&px<-33.33)latched=true;mode=m;['day','dusk','night'].forEach((s,i)=>$(s).setAttribute('aria-pressed',i===m))}
+function setMode(m){if(m===2&&mode!==2)nightStart=now;if(mode===2&&m!==2)latched=permitted(px,pz,true)&&!permitted(px,pz,false);mode=m;['day','dusk','night'].forEach((s,i)=>$(s).setAttribute('aria-pressed',i===m))}
 ;['day','dusk','night'].forEach((s,i)=>$(s).onclick=()=>setMode(i))
 function walking(v){walk=v;document.body.classList.toggle('walk',v);$('walk').setAttribute('aria-pressed',v);$('walk').textContent=v?'Overview':'Walk';$('help').textContent=v?(matchMedia('(pointer:coarse)').matches?'Arrows to walk · drag to look':'WASD to walk · drag to look'):'Drag to orbit · scroll to zoom'}
 $('walk').onclick=()=>walking(!walk)
@@ -206,13 +206,13 @@ $('sound').onclick=async()=>{
  await ac.resume();const on=$('sound').getAttribute('aria-pressed')!=='true';$('sound').setAttribute('aria-pressed',on);$('sound').textContent=on?'Sound on':'Sound off';vol.gain.setTargetAtTime(on?.48:0,ac.currentTime,.14)
  }catch(e){$('sound').disabled=true}
 }
-function permitted(x,z){
+function permitted(x,z,echo=showEcho){
  if(x< -620||x>620||z<-550||z>550)return false
  const deck=x> -35.9&&x< -34.1&&z>29.6&&z<31.87
- const eth=showEcho&&x> -36.47&&x< -33.53&&z>31.55&&z<37.05
+ const eth=echo&&x> -36.47&&x< -33.53&&z>31.55&&z<37.05
  if(inside(x,z,pond)&&!deck&&!eth)return false
  if(!inside(x,z,pond)&&wet(x,z)&&!roadNear(x,z))return false
- if(z>31.67&&z<37.3&&showEcho&&x> -38&&x< -32.2&&!eth&&!deck)return false
+ if(z>31.67&&z<37.3&&echo&&x> -38&&x< -32.2&&!eth&&!deck)return false
  if(blocks.some(([a,b,c,d])=>x>a-.165&&x<c+.165&&z>b-.165&&z<d+.165))return false
  return !mapData.building.some(([,t,p])=>{const a=p[0];return (a[0]<=-83||a[0]>=-19||a[1]<=-17||a[1]>=57)&&Math.abs(x-a[0])<35&&Math.abs(z-a[1])<35&&inside(x,z,p)})
 }
@@ -227,7 +227,7 @@ function animate(ms){
  transition+= (mode-transition)*Math.min(1,dt*2.1)
  const k=Math.min(1,Math.floor(transition)),f=Math.min(1,transition-k),a=settings[k],b=settings[k+1],dark=lerp(a.opacity,b.opacity,f)
  S.background.copy(C(a.sky,b.sky,f));fog.color.copy(C(a.fog,b.fog,f));fog.density=.0048+dark*.0042;hemi.color.copy(C(a.top,b.top,f));hemi.groundColor.copy(C(a.land,b.land,f));hemi.intensity=lerp(a.hi,b.hi,f);sun.intensity=lerp(a.key,b.key,f);sun.color.copy(C(a.light,b.light,f));ren.toneMappingExposure=lerp(a.exposure,b.exposure,f)
- showEcho=mode===2||latched;if(latched&&pz<31.65)latched=false
+ if(latched&&permitted(px,pz,false))latched=false;showEcho=mode===2||latched
  other.visible=showEcho;red.visible=mode===1||mode===2;ring.visible=visited&&mode!==2
  water.uniforms.clock.value=now;water.uniforms.dark.value=dark
  const phase=((now-nightStart)%38+38)%38, progress=Math.min(1,phase/21)
