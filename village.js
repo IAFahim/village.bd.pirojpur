@@ -46,8 +46,9 @@ const roofs=[0x7c9b98,0x846b54,0x815e48,0xa29974,0x4e7371,0x868177]
 const walls=[0xbdab85,0xa28a69,0x8d9a83,0xb89f7a]
 function roof(x,z,w,d,y,c,p=S,ribs=true){const slope=.34,half=w*.59,l=half/Math.cos(slope);for(const k of [-1,1]){const o=box(x+k*half/2,y+.02,z,l,.075,d+1,c,p);o.rotation.z=-k*slope;if(ribs)for(let i=-d/2-.30;i<d/2+.38;i+=.24){const rib=box(x+k*half/2,y+.065,z+i,l,.034,.031,c===0x558583?0x7caaa0:0xa69b86,p);rib.rotation.z=-k*slope}}
 box(x,y+half*Math.tan(slope)/2+.074,z,.13,.09,d+1.05,c,p)}
+const bazId='586750146',bazFoot=mapData.building.find(([id])=>id===bazId)[2]
 let mappedCount=0
-for(const [,t,p] of mapData.building){const x=p.slice(0,-1).reduce((a,b)=>a+b[0],0)/(p.length-1),z=p.slice(0,-1).reduce((a,b)=>a+b[1],0)/(p.length-1);if(x>-83&&x< -19&&z>-17&&z<57)continue;
+for(const [id,t,p] of mapData.building){if(id===bazId){mappedCount++;continue}const x=p.slice(0,-1).reduce((a,b)=>a+b[0],0)/(p.length-1),z=p.slice(0,-1).reduce((a,b)=>a+b[1],0)/(p.length-1);if(x>-83&&x< -19&&z>-17&&z<57)continue;
  const h=2.3+rnd()*1.3; const base=poly(p,h,walls[mappedCount%walls.length]);base.material.side=T.DoubleSide
  for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);box((a[0]+b[0])/2,h/2,(a[1]+b[1])/2,d,h,.11,walls[mappedCount%walls.length],S,-Math.atan2(b[1]-a[1],b[0]-a[0]));}
  const xmin=Math.min(...p.map(v=>v[0])),xmax=Math.max(...p.map(v=>v[0])),zmin=Math.min(...p.map(v=>v[1])),zmax=Math.max(...p.map(v=>v[1]));
@@ -56,7 +57,7 @@ for(const [,t,p] of mapData.building){const x=p.slice(0,-1).reduce((a,b)=>a+b[0]
 }
 function batches(g,c,items){if(!items.length)return;const m=new T.InstancedMesh(g,mat(c),items.length),o=new T.Object3D(),co=new T.Color();items.forEach(([x,y,z,a,b,d,r,k],i)=>{o.position.set(x,y,z);o.scale.set(a,b,d);o.rotation.set(0,r||0,0);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,co.setHSL(.27+(k||0)*.09,.27+(k||0)*.31,.51+(k||0)*.27))});S.add(m)}
 const canopy=[],distant=[],twig=[],grass=[],palms=[]
-for(let i=0;i<4100;i++){const x=(rnd()-.5)*1220,z=(rnd()-.5)*1050;const near=Math.hypot(x+52,z-15)<120;if(roadNear(x,z)||wet(x,z)||(x>-83&&x<-19&&z>-17&&z<56)||mapData.building.some(([,t,p])=>inside(x,z,p)))continue
+for(let i=0;i<4100;i++){const x=(rnd()-.5)*1220,z=(rnd()-.5)*1050;const near=Math.hypot(x+52,z-15)<120;if(roadNear(x,z)||wet(x,z)||(x>-115&&x<-84&&z>120&&z<171)||(x>-83&&x<-19&&z>-17&&z<56)||mapData.building.some(([,t,p])=>inside(x,z,p)))continue
  const r=rnd(),h=(near?4.5:5)+r*9;twig.push([x,h*.45-.28,z,.19+r*.27,h*.84,.17+r*.24,0,r]);
  for(let j=0;j<(near?4:2);j++){const a=rnd()*6.28,d=rnd()*h*.3;(near?canopy:distant).push([x+Math.cos(a)*d,h*(.7+rnd()*.21),z+Math.sin(a)*d,1.8+h*.27,h*(.15+rnd()*.23),1.8+h*.23,a,rnd()]);}
  if(near&&r>.77)palms.push([x,h,z])
@@ -92,7 +93,7 @@ function lamp(x,y,z){const m=add(new T.SphereGeometry(.085,10,7),glow,x,y,z);cyl
 function bench(x,z,n=1.6){box(x,.46,z,n,.073,.32,wood);for(const k of [-1,1])box(x+k*n*.38,.24,z,.095,.44,.28,wood)}
 function sign(x,y,z,str,w=3.1,front=true){
  const cv=document.createElement('canvas');cv.width=512;cv.height=125;const q=cv.getContext('2d');q.fillStyle='#244f43';q.fillRect(0,0,512,125);q.lineWidth=5;q.strokeStyle='#d5ba80';q.strokeRect(8,8,496,109);q.fillStyle='#fae1a1';q.textAlign='center';q.textBaseline='middle';q.font='bold 53px sans-serif';q.fillText(str,256,67,477);
- const te=new T.CanvasTexture(cv);te.colorSpace=T.SRGBColorSpace;const o=add(new T.PlaneGeometry(w,.52),new T.MeshBasicMaterial({map:te,side:T.DoubleSide}),x,y,z);if(!front)o.rotation.y=Math.PI
+ const te=new T.CanvasTexture(cv);te.colorSpace=T.SRGBColorSpace;const o=add(new T.PlaneGeometry(w,.52),new T.MeshBasicMaterial({map:te,side:T.DoubleSide}),x,y,z);if(!front)o.rotation.y=Math.PI;return o
 }
 const tea=room(-74,-4.4,5.2,4.6,{open:true,c:0x558583,wallc:0x9c9c76});sign(-74,2.73,-1.9,'চায়ের দোকান',4.25)
 box(-73.12,.76,-5.24,2.62,1.16,.61,wood);hit(-73.12,-5.24,2.62,.61);box(-73.12,1.37,-5.24,2.73,.10,.70,0x9b6c46);
@@ -167,6 +168,87 @@ function human(shirt,skin){const p=new T.Group();S.add(p);box(0,1.03,0,.33,.51,.
  const arms=[-1,1].map(s=>{const g=new T.Group();g.position.set(s*.21,1.23,0);p.add(g);box(0,-.17,0,.105,.38,.104,shirt,g);cyl(0,-.37,0,.057,.11,skin,g);return g})
  return {p,legs,arms}
 }
+const bazWidth=Math.hypot(bazFoot[3][0]-bazFoot[0][0],bazFoot[3][1]-bazFoot[0][1])
+const bauX=(bazFoot[3][0]-bazFoot[0][0])/bazWidth,bauZ=(bazFoot[3][1]-bazFoot[0][1])/bazWidth
+const bavX=-bauZ,bavZ=bauX,bazAngle=-Math.atan2(bauZ,bauX),bazHits=[]
+const bazPos=(u,v)=>[bazFoot[0][0]+u*bauX+v*bavX,bazFoot[0][1]+u*bauZ+v*bavZ]
+function bazUV(x,z){x-=bazFoot[0][0];z-=bazFoot[0][1];return [x*bauX+z*bauZ,x*bavX+z*bavZ]}
+function bazBox(u,y,v,w,h,d,c,solid=false){const [x,z]=bazPos(u,v);if(solid)bazHits.push([u-w*.5,v-d*.5,u+w*.5,v+d*.5]);return box(x,y,z,w,h,d,c,S,bazAngle)}
+function bazSign(u,y,v,txt,w){const [x,z]=bazPos(u,v);const o=sign(x,y,z,txt,w);o.rotation.y=bazAngle+Math.PI;return o}
+function bazLamp(u,y,v){const [x,z]=bazPos(u,v);lamp(x,y,z)}
+const bazDepth=54.24
+poly(bazFoot,.185,mat(0xaf9b78))
+poly([bazPos(-.05,-1.05),bazPos(bazWidth+.05,-1.05),bazPos(bazWidth,0),bazPos(0,0)],.086,mat(0x978466))
+for(const u of [.06,bazWidth-.06])bazBox(u,1.48,bazDepth*.5,.13,2.96,bazDepth,0x987e60,true)
+bazBox(bazWidth*.5,1.48,bazDepth-.07,bazWidth,2.96,.14,0x9e8462,true)
+bazBox(bazWidth*.5,1.48,9.75,bazWidth,2.96,.15,0xa2967d,true)
+bazBox(bazWidth*.5,2.73,0,bazWidth,.47,.13,0x72887c)
+for(const u of [.14,3.85,8.06,bazWidth-.14]){bazBox(u,1.30,.07,.19,2.61,.19,wood,true);bazBox(u,1.26,-.93,.13,2.53,.13,0x665849,true)}
+for(const u of [3.85,8.06])bazBox(u,1.39,5.54,.13,2.77,8.34,0x9e9275,true)
+for(const k of [-1,1]){
+ const r=bazBox(bazWidth*.5+k*bazWidth*.255,3.31,bazDepth*.5,bazWidth*.55,.14,bazDepth+.68,0x627d79)
+ r.quaternion.multiply(new T.Quaternion().setFromAxisAngle(vec(0,0,1),-k*.14))
+ for(let v=-.24;v<bazDepth+.33;v+=.48){const rr=bazBox(bazWidth*.5+k*bazWidth*.255,3.394,v,bazWidth*.55,.034,.037,0x8f9d85);rr.quaternion.multiply(new T.Quaternion().setFromAxisAngle(vec(0,0,1),-k*.14))}
+}
+bazBox(bazWidth*.5,3.84,bazDepth*.5,.10,.11,bazDepth+.78,0x97a397)
+const awn=[0x8e775b,0x658a80,0xb08056,0x9d9d75]
+for(let i=0;i<50;i++){const u=.11+i*.25;const can=bazBox(u,2.54,-.48,.245,.073,1.23,awn[(i>=16)+(i>=34)*2]);can.quaternion.multiply(new T.Quaternion().setFromAxisAngle(vec(1,0,0),-.17))}
+for(let i=1;i<6;i++)bazBox(bazWidth*.5,.18,-.105*i,bazWidth,.035,.02,0x947250)
+bazSign(1.94,2.67,-.13,'সবজি',3.2);bazSign(5.93,2.67,-.13,'মুদি দোকান',3.8);bazSign(10.22,2.67,-.13,'চা',3.1)
+for(const u of [2,6,10.22])bazLamp(u,2.05,2.1)
+bazBox(2.46,.6,1.76,1.94,.46,.80,wood,true)
+for(let i=0;i<4;i++){
+ const u=1.78+i*.43;bazBox(u,.91,1.77,.39,.15,.59,0xc2a470)
+ for(let j=0;j<12;j++){const a=u-.16+(j%4)*.104,v=1.58+Math.floor(j/4)*.18,h=.999+.036*Math.sin(j*2+i);bazBox(a,h,v,.095,.09,.10,[0x708c48,0x9a7b56,0xb06e4e,0x94647a][i],false)}
+}
+for(let j=0;j<4;j++){bazBox(.56,.23+j*.22,5.07,.73,.19,.58,0xa88c63);bazBox(.48,.24+j*.25,3.88,.61,.22,.59,0x877656)}
+for(let j=0;j<5;j++)for(let i=0;i<5;i++){const u=4.36+i*.62,v=4.78; if(i===0)bazBox(5.57,.54+j*.38,v,3.06,.062,.34,wood);bazBox(u,.65+j*.38,v,.16+(j%2)*.061,.15+(i%3)*.048,.18,[0xc19b62,0x78947b,0xa47752,0xa4a172,0xa56754][(i+j)%5])}
+bazBox(6.86,.58,1.63,1.07,.84,.67,wood,true)
+bazBox(10.56,.66,2.37,2.41,1.01,.74,wood,true)
+for(let i=0;i<4;i++)bazBox(9.65+i*.26,1.253,2.51,.115,.126,.113,brass)
+for(const u of [8.76,11.68]){bazBox(u,.38,4.13,.31,.07,2.28,wood,true);for(const v of [3.2,5.01])bazBox(u,.22,v,.12,.39,.16,wood)}
+for(let i=0;i<11;i++){const u=8.48+i*.28;for(let j=0;j<3;j++)bazBox(u,1.98-j*.12,.42,.102,.092,.035,[0xa04636,0xaa873a,0x728c64][(i+j)%3])}
+for(let i=0;i<8;i++){const u=1.6+i*1.36;bazBox(u,.105,-.65,.45,.043,.39,0xa08b67)}
+for(const id of ['586750147','586750149','586750144','586750141']){
+ const fp=mapData.building.find(([key])=>key===id)[2].slice(0,-1)
+ let edge=0
+ for(let j=1;j<fp.length;j++){
+  const pair=i=>[fp[i],fp[(i+1)%fp.length]]
+  const near=i=>{const [a,b]=pair(i);return Math.abs((a[0]+b[0])*.5+98.15)}
+  if(near(j)<near(edge))edge=j
+ }
+ const a=fp[edge],b=fp[(edge+1)%fp.length],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),m=(a[0]+b[0])*.5
+ if(len>22||len<3)continue
+ const k=m < -98?1:-1
+ const theta=-Math.atan2(dz,dx)
+ for(let u=.45;u<len-.48;u+=.68){
+  const x=a[0]+u*dx/len,z=a[1]+u*dz/len
+  box(x+k*.054,.345,z,.64,.52,.087,0x8f7060,S,theta)
+  box(x+k*.073,1.55,z,.054,1.89,.071,0xb9a079,S,theta)
+  box(x+k*.62,2.39,z,.68,.102,.75,u%2<1?0x829284:0x9f8969,S,theta)
+ }
+ for(let u=1.15;u<len-.5;u+=2.45){
+  const x=a[0]+u*dx/len,z=a[1]+u*dz/len
+  box(x+k*.085,1.33,z,1.12,1.31,.082,0x5e6956,S,theta)
+  for(let i=0;i<8;i++)box(x+k*.136,.73+i*.16,z,1.08,.024,.051,0x93947a,S,theta)
+  box(x+k*.80,.11,z,1.18,.14,.48,0xaf9170,S,theta)
+ }
+}
+for(let i=0;i<47;i++){
+ const z=113+i*.75,x=-79.52+(z+70.25)*(-18.75/215.72)
+ const u=x-5.22
+ if(mapData.building.some(([,t,p])=>inside(u,z,p)))continue
+ const a=[[u-.61,z-.34],[u+.56,z-.34],[u+.56,z+.35],[u-.61,z+.35]]
+ poly(a,.064,mat(i%3===0?0x987958:0xa58a63))
+ for(const k of [-1,1])box(u+k*.26,.071,z,.47,.028,.029,0x7f6f54,S,.10)
+}
+const bazCustomer=human(0x9b6954,0x9b7158),bazKeeper=human(0x709086,0xa07c61)
+const bazDuskCrate=bazBox(2.38,1.14,1.84,.60,.22,.54,0x9a754e)
+const bazCrateDay=bazPos(2.38,1.84),bazCrateDusk=bazPos(2.6,3.11)
+const bazRain=new T.MeshBasicMaterial({color:0x646b62})
+const bWet=bazPos(2.38,1.84)
+const bazRing=add(new T.RingGeometry(.063,.073,17),bazRain,bWet[0],.8405,bWet[1]);bazRing.rotation.x=-Math.PI/2
+
 for(let i=0;i<6;i++)villagers.push(human([0x99704f,0x637e79,0xccc1a0,0x9b6750,0x6d8b67,0xd3a473][i],0xa0775d))
 const bike=new T.Group();S.add(bike)
 for(const [x,z] of [[-.63,-.57],[.63,-.57],[0,.95]]){const m=add(new T.TorusGeometry(.32,.031,6,20),0x343b35,x,.34,z,bike);m.rotation.y=Math.PI/2;for(let j=0;j<6;j++){const a=j*Math.PI/3;beam(vec(x,.34,z),vec(x,.34+Math.cos(a)*.308,z+Math.sin(a)*.308),.005,0x969582,bike)}}
@@ -191,6 +273,18 @@ function setMode(m){if(m===2&&mode!==2)nightStart=now;if(mode===2&&m!==2&&pz>31.
 ;['day','dusk','night'].forEach((s,i)=>$(s).onclick=()=>setMode(i))
 function walking(v){walk=v;document.body.classList.toggle('walk',v);$('walk').setAttribute('aria-pressed',v);$('walk').textContent=v?'Overview':'Walk';$('help').textContent=v?(matchMedia('(pointer:coarse)').matches?'Arrows to walk · drag to look':'WASD to walk · drag to look'):'Drag to orbit · scroll to zoom'}
 $('walk').onclick=()=>walking(!walk)
+function setPlace(){
+ const baz=$('place').value==='roadside'
+ latched=false;pitch=-.035
+ if(baz){
+  const spawn=bazPos(1.10,-3.46);px=spawn[0];pz=spawn[1];yaw=Math.atan2(bavX,bavZ)
+  target.set(-108.1,1.34,149.8);orbA=2.20;orbB=.135;dist=14.2
+ }else{
+  px=-80.8;pz=3.7;yaw=1.88
+  target.set(-64.5,1.1,0);orbA=Math.atan2(init.x-target.x,init.z-target.z);orbB=.108;dist=init.distanceTo(target)
+ }
+}
+$('place').onchange=setPlace
 onkeydown=e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','ShiftLeft'].includes(e.code)&&walk&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){e.preventDefault();keys.add(e.code)}if(e.code==='Escape'){keys.clear();walking(false)}}
 onkeyup=e=>keys.delete(e.code);onblur=()=>keys.clear()
 document.querySelectorAll('#pads button').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.key)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys.delete(b.dataset.key)})
@@ -213,8 +307,13 @@ function permitted(x,z){
  if(inside(x,z,pond)&&!deck&&!eth)return false
  if(!inside(x,z,pond)&&wet(x,z)&&!roadNear(x,z))return false
  if(z>31.67&&z<37.3&&showEcho&&x> -38&&x< -32.2&&!eth&&!deck)return false
+ const [u,v]=bazUV(x,z)
+ if(u>-.38&&u<bazWidth+.38&&v>-.38&&v<bazDepth+.38){
+  if(v>=9.65)return false
+  if(bazHits.some(([a,b,c,d])=>u>a-.17&&u<c+.17&&v>b-.17&&v<d+.17))return false
+ }
  if(blocks.some(([a,b,c,d])=>x>a-.165&&x<c+.165&&z>b-.165&&z<d+.165))return false
- return !mapData.building.some(([,t,p])=>{const a=p[0];return (a[0]<=-83||a[0]>=-19||a[1]<=-17||a[1]>=57)&&Math.abs(x-a[0])<35&&Math.abs(z-a[1])<35&&inside(x,z,p)})
+ return !mapData.building.some(([id,t,p])=>{if(id===bazId)return false;const a=p[0];return (a[0]<=-83||a[0]>=-19||a[1]<=-17||a[1]>=57)&&Math.abs(x-a[0])<35&&Math.abs(z-a[1])<35&&inside(x,z,p)})
 }
 const lerp=T.MathUtils.lerp,C=(a,b,f)=>new T.Color(a).lerp(new T.Color(b),f)
 function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)}
@@ -240,6 +339,16 @@ function animate(ms){
  if(i<4){p.position.set(-78+i*4.75+Math.sin(t*.43)*2.65,.025,2.4+i*.54+Math.sin(t*.62)*1.14);p.rotation.y=Math.cos(t*.43)>0?1.08:4.23;}else{p.position.set(i===4?-74:-69.1,.18,i===4?-6.1:-6.98);p.rotation.y=.32*i}
  v.legs.forEach((g,j)=>g.rotation.x=i<4?Math.sin(t*6.6+j*Math.PI)*.30:0);v.arms.forEach((g,j)=>g.rotation.x=Math.sin(t*(i<4?6.6:2)+j*Math.PI)*(i<4?.2:.29))
  }
+ const packProgress=mode===0?0:mode===2?1:Math.min(1,(Math.sin(now*.43)+1)*.5)
+ bazDuskCrate.position.set(lerp(bazCrateDay[0],bazCrateDusk[0],packProgress),1.14+(mode===2?0:Math.sin(packProgress*Math.PI)*.13),lerp(bazCrateDay[1],bazCrateDusk[1],packProgress))
+ bazRing.visible=packProgress>.75
+ for(const v of [bazCustomer,bazKeeper])v.p.visible=mode!==2
+ const [qx,qz]=bazPos(mode===0?1.55+Math.sin(now*.48)*.58:2.56,mode===0?-.55:1.18+packProgress*1.52)
+ bazKeeper.p.position.set(qx,.183,qz);bazKeeper.p.rotation.y=mode===0?Math.PI*.62:Math.PI*1.43
+ bazKeeper.arms.forEach((g,i)=>g.rotation.x=mode===1?-.77-.55*Math.sin(packProgress*Math.PI)+i*.081:Math.sin(now*3+i)*.13)
+ const [cx,cz]=bazPos(9.04+Math.sin(now*.27)*.77,-.66)
+ bazCustomer.p.position.set(cx,.087,cz);bazCustomer.p.rotation.y=mode===0?Math.PI*1.23:Math.PI
+ bazCustomer.legs.forEach((g,i)=>g.rotation.x=Math.sin(now*3.4+i*Math.PI)*.18)
  const rb=90-(now*3.45%174);bike.visible=mode!==2;bike.position.set(-85.7-rb*.077,.08,rb);bike.rotation.y=Math.PI-.08
  for(const [m,[aa,bb,cc,dd]] of flies){m.visible=dark>.28&&Math.sin(now*(1+bb)+dd*28)>.11;m.position.set(-52+aa*34+Math.sin(now*.6+dd*8)*.71,.35+bb*2.7+Math.sin(now*.58+cc*22)*.38,14+cc*43+Math.sin(now*.44+aa*15)*1.02)}
  if(hush)hush.frequency.value=400+dark*240
@@ -248,7 +357,8 @@ function animate(ms){
  const sc=(keys.has('ShiftLeft')?5.1:3.22)*dt/(Math.hypot(forward,side)||1),dx=(Math.sin(yaw)*forward-Math.cos(yaw)*side)*sc,dz=(Math.cos(yaw)*forward+Math.sin(yaw)*side)*sc
  const steps=Math.max(1,Math.ceil(dt/.032));for(let i=0;i<steps;i++){if(permitted(px+dx/steps,pz))px+=dx/steps;if(permitted(px,pz+dz/steps))pz+=dz/steps}
  const inRoom=[tea,tailor,grocer,cook,home].some((v,i)=>Math.abs(px-v.x)<[2.6,2.35,2.825,1.825,2.95][i]&&pz>Math.min(v.edge,v.rear)-.36&&pz<Math.max(v.edge,v.rear)+.36)
- const ground=inRoom?.205:(pz>=30&&pz<31.7&&Math.abs(px+35)<.9?.12:showEcho&&pz>=31.7&&Math.abs(px+35)<1.5?.08:0)
+ const [bu,bv]=bazUV(px,pz), inBaz=bu>0&&bu<bazWidth&&bv>0&&bv<9.65
+ const ground=inRoom?.205:inBaz?.183:(pz>=30&&pz<31.7&&Math.abs(px+35)<.9?.12:showEcho&&pz>=31.7&&Math.abs(px+35)<1.5?.08:0)
  y=lerp(y,1.62+ground+(forward||side?Math.sin(now*11)*.035:0),Math.min(dt*11,1))
  if(showEcho&&pz>33&&Math.abs(px+35)<1.55)visited=true
  cam.position.set(px,y,pz);cam.lookAt(px+Math.sin(yaw)*Math.cos(pitch),y+Math.sin(pitch),pz+Math.cos(yaw)*Math.cos(pitch))
@@ -257,6 +367,6 @@ function animate(ms){
  }
  ren.render(S,cam);requestAnimationFrame(animate)
 }
-if(new URLSearchParams(location.search).has('test'))window.kadamtala={get mode(){return mode},get walk(){return walk},get pos(){return [px,pz]},get echo(){return showEcho},get visited(){return visited},get stats(){return {mappedCount,calls:ren.info.render.calls,triangles:ren.info.render.triangles}},probe(x,z){return permitted(x,z)},setCamera(x,z,a){px=x;pz=z;yaw=a;walking(true)}}
+if(new URLSearchParams(location.search).has('test'))window.kadamtala={get mode(){return mode},get walk(){return walk},get pos(){return [px,pz]},get echo(){return showEcho},get visited(){return visited},bazPos,bazUV,get stats(){return {mappedCount,calls:ren.info.render.calls,triangles:ren.info.render.triangles}},probe(x,z){return permitted(x,z)},setCamera(x,z,a){px=x;pz=z;yaw=a;walking(true)}}
 requestAnimationFrame(animate)
 })()

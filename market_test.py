@@ -1,0 +1,36 @@
+import os,pathlib
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.getenv('CHROMIUM_BIN'),args=['--no-sandbox','--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+ q=b.new_page(viewport={'width':1060,'height':700})
+ errs=[];q.on('pageerror',lambda e:errs.append(str(e)))
+ q.goto(pathlib.Path(__file__).with_name('index.html').resolve().as_uri()+'?test=1')
+ q.wait_for_function('window.kadamtala?.stats.triangles>1000')
+ q.get_by_label('Starting place').select_option('roadside')
+ q.get_by_role('button',name='Walk').click()
+ q.locator('canvas').click(position={'x':500,'y':420})
+ q.keyboard.down('w')
+ try:q.wait_for_function('kadamtala.bazUV(...kadamtala.pos)[1]>.82',timeout=20000)
+ finally:q.keyboard.up('w')
+ assert q.evaluate('kadamtala.probe(...kadamtala.pos)')
+ assert q.evaluate('[[.92,1.45],[5.1,1.6],[9.2,1.5]].every(p=>kadamtala.probe(...kadamtala.bazPos(...p)))')
+ assert q.evaluate('!kadamtala.probe(...kadamtala.bazPos(2,9.75))')
+ was=q.evaluate('kadamtala.pos.slice()')
+ q.get_by_role('button',name='Dusk',exact=True).click()
+ assert q.evaluate('kadamtala.mode===1')
+ assert q.evaluate('kadamtala.pos')==was
+ q.get_by_label('Starting place').select_option('homestead')
+ assert q.evaluate('kadamtala.pos[1]')<5
+ q.get_by_role('button',name='Night',exact=True).click()
+ q.wait_for_function('kadamtala.echo && kadamtala.probe(-35,35)')
+ assert not errs,errs
+ print('PASS: approach, market entrance, three bays, wall collision, Dusk, homestead return')
+ q.close()
+ m=b.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
+ m.goto(pathlib.Path(__file__).with_name('index.html').resolve().as_uri()+'?test=1')
+ m.wait_for_function('window.kadamtala?.stats.triangles>1000')
+ assert m.get_by_label('Starting place').is_visible()
+ m.get_by_label('Starting place').select_option('roadside')
+ m.get_by_role('button',name='Walk').tap()
+ assert m.get_by_role('button',name='Forward').is_visible()
+ print('PASS: phone-size camera selection and movement controls')
